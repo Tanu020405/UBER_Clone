@@ -1,0 +1,28 @@
+{
+  "name": "rideflow-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .jsx"
+  },
+  "dependencies": {
+    "@aws-amplify/geo": "^2.3.16",
+    "@aws-sdk/client-location": "^3.1019.0",
+    "aws-amplify": "^5.3.33",
+    "axios": "^1.6.0",
+    "leaflet": "^1.9.4",
+    "maplibre-gl": "^2.4.0",
+    "maplibre-gl-js-amplify": "^3.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-leaflet": "^4.2.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.0",
+    "vite": "^5.0.0"
+  }
+}

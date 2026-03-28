@@ -1,0 +1,304 @@
+/* ============================================================
+   RideFlow — Global Design System
+   Applying Emil Kowalski's design engineering philosophy
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ─── Tokens ───────────────────────────────────────────────── */
+:root {
+  /* Colors */
+  --bg:          #080b0f;
+  --surface:     #0f1318;
+  --surface-2:   #161c24;
+  --surface-3:   #1e2630;
+  --border:      rgba(255,255,255,0.07);
+  --border-2:    rgba(255,255,255,0.12);
+
+  --text:        #f0f4f8;
+  --text-2:      #8b9ab0;
+  --text-3:      #546275;
+
+  /* Accent - Rider: Emerald */
+  --rider:       #10b981;
+  --rider-dim:   rgba(16,185,129,0.12);
+  --rider-glow:  rgba(16,185,129,0.25);
+
+  /* Accent - Driver: Blue */
+  --driver:      #3b82f6;
+  --driver-dim:  rgba(59,130,246,0.12);
+  --driver-glow: rgba(59,130,246,0.25);
+
+  --danger:      #ef4444;
+  --danger-dim:  rgba(239,68,68,0.12);
+
+  --warning:     #f59e0b;
+  --success:     #10b981;
+
+  /* Easing — Emil Kowalski custom curves */
+  --ease-out:     cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:  cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer:  cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Durations */
+  --dur-xs:  100ms;
+  --dur-sm:  160ms;
+  --dur-md:  220ms;
+  --dur-lg:  320ms;
+
+  /* Radius */
+  --r-sm:  6px;
+  --r-md:  10px;
+  --r-lg:  16px;
+  --r-xl:  24px;
+}
+
+/* ─── Reset ────────────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Typography ───────────────────────────────────────────── */
+h1 { font-size: 2rem;   font-weight: 800; letter-spacing: -0.03em; color: var(--text);  }
+h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text);  }
+h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text);  }
+h4 { font-size: 0.95rem;font-weight: 600; color: var(--text-2); }
+
+/* ─── Buttons ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: var(--r-md);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--dur-sm) var(--ease-out),
+    box-shadow var(--dur-sm) var(--ease-out),
+    background-color var(--dur-sm) var(--ease-out),
+    opacity var(--dur-sm) var(--ease-out);
+}
+
+/* Press state — applied to ALL buttons for tactile feedback */
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Hover only on true pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Variants */
+.btn-primary {
+  background: var(--rider);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: #0ea472;
+  }
+}
+
+.btn-secondary {
+  background: var(--surface-3);
+  color: var(--text-2);
+  border: 1px solid var(--border-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--border-2);
+    background: var(--surface-2);
+  }
+}
+
+.btn-driver {
+  background: var(--driver);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-driver:hover:not(:disabled) {
+    background: #2563eb;
+  }
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-success:hover:not(:disabled) {
+    background: #0ea472;
+  }
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger:hover:not(:disabled) {
+    background: #dc2626;
+  }
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+}
+
+.btn-large {
+  padding: 1rem 2rem;
+  font-size: 1.05rem;
+  border-radius: var(--r-lg);
+  min-width: 200px;
+}
+
+/* ─── Inputs ───────────────────────────────────────────────── */
+input, select, textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  transition:
+    border-color var(--dur-sm) var(--ease-out),
+    box-shadow var(--dur-sm) var(--ease-out);
+}
+
+input::placeholder { color: var(--text-3); }
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--rider);
+  box-shadow: 0 0 0 3px var(--rider-glow);
+}
+
+input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ─── Cards ────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1.25rem;
+}
+
+/* ─── Status Badges ────────────────────────────────────────── */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  /* Entry animation */
+  transition:
+    opacity var(--dur-md) var(--ease-out),
+    transform var(--dur-md) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.status-requested  { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.25); }
+.status-matched    { background: rgba(249,115,22,0.15); color: #f97316; border: 1px solid rgba(249,115,22,0.25); }
+.status-in_progress{ background: var(--driver-dim);     color: var(--driver); border: 1px solid rgba(59,130,246,0.25); }
+.status-completed  { background: var(--rider-dim);      color: var(--rider);  border: 1px solid rgba(16,185,129,0.25); }
+.status-cancelled  { background: var(--danger-dim);     color: var(--danger); border: 1px solid rgba(239,68,68,0.25);  }
+
+/* ─── Messages ─────────────────────────────────────────────── */
+.error-message {
+  background: var(--danger-dim);
+  border: 1px solid rgba(239,68,68,0.25);
+  color: #fca5a5;
+  padding: 0.85rem 1rem;
+  border-radius: var(--r-md);
+  font-size: 0.9rem;
+
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-md) var(--ease-out), transform var(--dur-md) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.success-message {
+  background: var(--rider-dim);
+  border: 1px solid var(--rider-glow);
+  color: #6ee7b7;
+  padding: 0.85rem 1rem;
+  border-radius: var(--r-md);
+  font-size: 0.9rem;
+}
+
+/* ─── Hint ──────────────────────────────────────────────────── */
+.hint {
+  font-size: 0.8rem;
+  color: var(--text-3);
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 4px; }
+
+/* ─── Accessibility ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

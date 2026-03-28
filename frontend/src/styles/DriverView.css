@@ -1,0 +1,292 @@
+/* ============================================================
+   Driver View Styles
+   ============================================================ */
+
+.driver-view {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  background: var(--bg);
+}
+
+.driver-container {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+}
+
+.driver-view .map-section {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ─── Control Panel ─────────────────────────────────────────── */
+.driver-view .control-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 1.75rem 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.driver-view .control-panel h1 {
+  font-size: 1.3rem;
+  background: linear-gradient(135deg, var(--text) 60%, var(--driver));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Driver Info Card ──────────────────────────────────────── */
+.driver-info-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle blue left accent */
+.driver-info-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--driver);
+  border-radius: 3px 0 0 3px;
+}
+
+.driver-info-card h3 {
+  color: var(--text);
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-row:last-child { border-bottom: none; }
+
+.info-row .label {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.info-row .value {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ─── Availability Section ──────────────────────────────────── */
+.availability-section {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1.25rem;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+/* Ring pulse dot — more premium than opacity-only pulse */
+.dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: ringPulse 2s var(--ease-out) infinite;
+}
+
+.dot.online {
+  background: var(--rider);
+  color: var(--rider);
+  box-shadow: 0 0 8px var(--rider-glow);
+}
+
+.dot.offline {
+  background: var(--danger);
+  color: var(--danger);
+  box-shadow: 0 0 8px rgba(239,68,68,0.3);
+}
+
+@keyframes ringPulse {
+  0%   { opacity: 0.6; transform: scale(0.6); }
+  100% { opacity: 0;   transform: scale(1.8); }
+}
+
+.availability-section .btn {
+  width: 100%;
+}
+
+/* ─── Location Section ──────────────────────────────────────── */
+.location-section {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 1rem;
+}
+
+.location-section h4 {
+  color: var(--text-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.location-display {
+  background: #0a0f14;
+  border: 1px solid rgba(59,130,246,0.15);
+  border-radius: var(--r-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.9rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--driver);
+}
+
+.location-display div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.location-display .coord-label {
+  color: var(--text-3);
+}
+
+.location-section .btn {
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+
+/* ─── Trip Section ──────────────────────────────────────────── */
+.trip-section {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--driver);
+  border-radius: var(--r-lg);
+  padding: 1.25rem;
+
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-md) var(--ease-out), transform var(--dur-md) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.trip-section h4 {
+  color: var(--driver);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.trip-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.trip-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.trip-actions .btn { flex: 1; }
+
+/* ─── Waiting State ─────────────────────────────────────────── */
+.waiting {
+  border: 1px dashed rgba(59,130,246,0.25);
+  background: var(--driver-dim);
+  border-radius: var(--r-lg);
+  padding: 2rem;
+  text-align: center;
+}
+
+.waiting p {
+  color: var(--driver);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.waiting-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 0.75rem;
+}
+
+.waiting-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--driver);
+  opacity: 0.3;
+  animation: waitBlink 1.4s var(--ease-in-out) infinite;
+}
+
+.waiting-dot:nth-child(2) { animation-delay: 0.2s; }
+.waiting-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes waitBlink {
+  0%, 100% { opacity: 0.2; transform: scale(0.8); }
+  50%       { opacity: 1;   transform: scale(1);   }
+}
+
+/* ─── Responsive ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .driver-container {
+    grid-template-columns: 1fr;
+  }
+
+  .driver-view .control-panel {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    max-height: 60vh;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    z-index: 100;
+  }
+}

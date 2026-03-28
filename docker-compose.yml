@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for storing users, drivers, trips
+  postgres:
+    image: postgres:15-alpine
+    container_name: rideflow-postgres
+    environment:
+      POSTGRES_USER: rideflow
+      POSTGRES_PASSWORD: rideflow_pass
+      POSTGRES_DB: rideflow_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - rideflow-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rideflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for storing driver locations (geohash-indexed)
+  redis:
+    image: redis:7-alpine
+    container_name: rideflow-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - rideflow-network
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  rideflow-network:
+    driver: bridge

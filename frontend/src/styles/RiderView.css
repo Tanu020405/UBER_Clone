@@ -1,0 +1,375 @@
+/* ============================================================
+   Rider View Styles
+   ============================================================ */
+
+.rider-view {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  background: var(--bg);
+}
+
+.rider-container {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+}
+
+.map-section {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ─── Control Panel ─────────────────────────────────────────── */
+.control-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 1.75rem 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.control-panel h1 {
+  font-size: 1.3rem;
+  margin-bottom: 0;
+  background: linear-gradient(135deg, var(--text) 60%, var(--rider));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Request Section ───────────────────────────────────────── */
+.request-section {}
+
+.request-section h3 {
+  color: var(--text-2);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.location-group {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-bottom: 1rem;
+}
+
+.location-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.location-group-header.pickup { color: var(--rider); }
+.location-group-header.dropoff { color: #f97316; }
+
+.location-group-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0.5rem 0.9rem;
+}
+
+.form-group {
+  padding: 0 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+  color: var(--text-3);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.form-group input {
+  background: var(--surface-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: 0.88rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.form-group input:focus {
+  border-color: var(--rider);
+  box-shadow: 0 0 0 3px var(--rider-glow);
+  background: var(--surface-2);
+}
+
+.form-group:last-child {
+  margin-bottom: 0.9rem;
+}
+
+.request-btn {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+/* ─── Route Preview ─────────────────────────────────────────── */
+.route-preview {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.5rem 0;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.route-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pickup-dot  { background: var(--rider); }
+.dropoff-dot { background: #f97316; }
+
+/* ─── Advanced Location Features ────────────────────────────── */
+.autocomplete-container {
+  position: relative;
+  width: 100%;
+}
+
+.autocomplete-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  margin-top: 0.25rem;
+  padding: 0.5rem 0;
+  list-style: none;
+  z-index: 10;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.autocomplete-dropdown li {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background var(--dur-sm) var(--ease-out), color var(--dur-sm) var(--ease-out);
+}
+
+.autocomplete-dropdown li:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.autocomplete-error {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  color: #ef4444 !important;
+  font-weight: 500;
+  cursor: default;
+}
+
+.btn-location {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  padding: 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin: 0.5rem 0.9rem 0.9rem;
+  width: calc(100% - 1.8rem);
+  transition: all var(--dur-sm) var(--ease-out);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.btn-location:hover {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: var(--rider);
+}
+
+.route-info-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.route-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+
+.route-metric:last-child {
+  border-right: none;
+}
+
+.route-metric span {
+  font-size: 0.7rem;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.route-metric strong {
+  font-size: 0.9rem;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.route-metric.fare-highlight strong {
+  color: var(--rider);
+  font-size: 1.1rem;
+}
+
+.route-line {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--rider), #f97316);
+  opacity: 0.4;
+}
+
+/* ─── Ride Status ──────────────────────────────────────────── */
+.ride-status {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-md) var(--ease-out), transform var(--dur-md) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Trip details card */
+.trip-details {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  font-size: 0.88rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-row .label {
+  font-weight: 500;
+  color: var(--text-3);
+  font-size: 0.82rem;
+}
+
+.detail-row .value {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+}
+
+.final-fare {
+  color: var(--rider) !important;
+  font-size: 1.05rem;
+}
+
+/* Driver info card */
+.driver-info {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-md) var(--ease-out) 60ms, transform var(--dur-md) var(--ease-out) 60ms;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.driver-info-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rider);
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.action-buttons .btn {
+  width: 100%;
+}
+
+/* ─── Responsive ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .rider-container {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+  }
+
+  .control-panel {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 55vh;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    z-index: 100;
+  }
+}

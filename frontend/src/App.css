@@ -1,0 +1,322 @@
+/* ============================================================
+   Home Screen — App Layout
+   ============================================================ */
+
+.app {
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── Home Screen ──────────────────────────────────────────── */
+.home-screen {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem 4rem;
+  position: relative;
+  overflow: hidden;
+
+  /* Dark background with radial glow */
+  background: var(--bg);
+}
+
+/* Subtle grid overlay */
+.home-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+  pointer-events: none;
+}
+
+/* Radial glow behind logo */
+.home-screen::after {
+  content: '';
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ─── Hero ─────────────────────────────────────────────────── */
+.hero {
+  text-align: center;
+  margin-bottom: 2.5rem;
+  position: relative;
+  z-index: 1;
+
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-md) var(--ease-out), transform var(--dur-md) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.hero-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.hero-icon {
+  font-size: 2.5rem;
+  filter: drop-shadow(0 0 16px rgba(16,185,129,0.5));
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, #fff 40%, var(--rider) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.hero-tagline {
+  color: var(--text-2);
+  font-size: 1.05rem;
+  margin-top: 0.75rem;
+  font-weight: 400;
+}
+
+.hero-meta {
+  color: var(--text-3);
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.04em;
+}
+
+/* ─── CTA Buttons ──────────────────────────────────────────── */
+.button-group {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--dur-md) var(--ease-out) 80ms, transform var(--dur-md) var(--ease-out) 80ms;
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.btn-rider {
+  background: var(--rider);
+  color: #fff;
+  box-shadow: 0 0 0 0 var(--rider-glow);
+  border-radius: var(--r-lg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-rider:hover:not(:disabled) {
+    background: #0ea472;
+    box-shadow: 0 8px 32px var(--rider-glow);
+  }
+}
+
+.btn-rider:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-driver-cta {
+  background: var(--driver);
+  color: #fff;
+  box-shadow: 0 0 0 0 var(--driver-glow);
+  border-radius: var(--r-lg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-driver-cta:hover:not(:disabled) {
+    background: #2563eb;
+    box-shadow: 0 8px 32px var(--driver-glow);
+  }
+}
+
+.btn-driver-cta:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ─── Features ─────────────────────────────────────────────── */
+.features {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 1.75rem 2rem;
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.features h3 {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+
+.features ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Stagger animation — each item fades + slides up */
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--text-2);
+  padding: 0.35rem 0;
+
+  opacity: 1;
+  transform: translateY(0);
+  animation: featureIn 300ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 150ms);
+}
+
+.feature-check {
+  color: var(--rider);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+@keyframes featureIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Tech Stack ───────────────────────────────────────────── */
+.tech-stack {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 1.75rem 2rem;
+  width: 100%;
+  max-width: 540px;
+  position: relative;
+  z-index: 1;
+}
+
+.tech-stack h3 {
+  color: var(--text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.stack-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+
+.stack-item {
+  padding: 0.9rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  text-align: center;
+  transition: border-color var(--dur-sm) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack-item:hover {
+    border-color: var(--border-2);
+  }
+}
+
+.stack-item strong {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rider);
+  margin-bottom: 0.4rem;
+}
+
+.stack-item p {
+  font-size: 0.82rem;
+  color: var(--text-3);
+  line-height: 1.4;
+}
+
+/* ─── Back Button ──────────────────────────────────────────── */
+.back-btn {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1000;
+  background: rgba(15,19,24,0.8) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-2) !important;
+  border: 1px solid var(--border) !important;
+  padding: 0.5rem 1rem !important;
+  font-size: 0.85rem !important;
+  border-radius: 99px !important;
+  gap: 0.4rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back-btn:hover {
+    color: var(--text) !important;
+    border-color: var(--border-2) !important;
+    background: rgba(30,38,48,0.9) !important;
+  }
+}
+
+/* ─── View Transitions ─────────────────────────────────────── */
+.view-enter {
+  animation: viewIn var(--dur-md) var(--ease-out) both;
+}
+
+@keyframes viewIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
