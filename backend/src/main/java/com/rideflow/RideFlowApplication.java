@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
@@ -82,9 +83,14 @@ public class RideFlowApplication {
     /**
      * Provide ObjectMapper bean for JSON serialization/deserialization.
      * Used by LocationService for Redis <-> Java object conversions.
+     * Registers JavaTimeModule to handle Java 8 date/time types (LocalDateTime, etc).
      */
     @Bean
     public ObjectMapper objectMapper() {
-        return new ObjectMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+        // Disable default timestamp serialization (as array) and use ISO format instead
+        mapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        return mapper;
     }
 }

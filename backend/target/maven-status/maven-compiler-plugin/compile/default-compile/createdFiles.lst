@@ -13,6 +13,7 @@ com\rideflow\repository\UserRepository.class
 com\rideflow\entity\Driver$DriverBuilder.class
 com\rideflow\dto\DriverLocationDto.class
 com\rideflow\RideFlowApplication$1.class
+com\rideflow\config\CorsConfig.class
 com\rideflow\controller\DriverController$DriverRegistrationRequest.class
 com\rideflow\repository\TripRepository.class
 com\rideflow\RideFlowApplication.class

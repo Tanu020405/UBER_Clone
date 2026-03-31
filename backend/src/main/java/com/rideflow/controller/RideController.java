@@ -1,17 +1,24 @@
 package com.rideflow.controller;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.rideflow.dto.RideRequestDto;
 import com.rideflow.dto.TripDto;
 import com.rideflow.entity.Trip;
 import com.rideflow.service.TripService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * REST Controller for rider-facing endpoints.
@@ -53,6 +60,7 @@ public class RideController {
     @PostMapping("/request")
     public ResponseEntity<?> requestRide(@RequestBody RideRequestDto request) {
         try {
+            // Create the trip with REQUESTED status
             Trip trip = tripService.createTripRequest(
                     request.getRiderId(),
                     request.getPickupLatitude(),
@@ -60,6 +68,17 @@ public class RideController {
                     request.getDropoffLatitude(),
                     request.getDropoffLongitude()
             );
+
+            // Automatically try to match with an available driver
+            log.info("Attempting to match trip {} with available driver", trip.getId());
+            Trip matchedTrip = tripService.matchTripWithDriver(trip.getId());
+            
+            if (matchedTrip != null && matchedTrip.getDriverId() != null) {
+                log.info("Successfully matched trip {} with driver {}", trip.getId(), matchedTrip.getDriverId());
+            } else {
+                log.info("No available driver found for trip {}. Trip remains REQUESTED.", trip.getId());
+                // Trip stays in REQUESTED status, rider will keep waiting
+            }
 
             TripDto tripDto = tripService.getTripDto(trip.getId());
             return ResponseEntity.status(HttpStatus.CREATED).body(tripDto);
@@ -209,6 +228,74 @@ public class RideController {
             log.error("Error cancelling trip: {}", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error cancelling trip: " + e.getMessage());
+        }
+    }
+
+    /**
+     * GET /api/rides/driver/{driverId}/active
+     * Get the active trip for a driver (MATCHED, ACCEPTED, IN_PROGRESS).
+     * 
+     * Response: TripDto or empty
+     */
+    @GetMapping("/driver/{driverId}/active")
+    public ResponseEntity<?> getActiveTripForDriver(@PathVariable Long driverId) {
+        try {
+            TripDto tripDto = tripService.getActiveTripForDriver(driverId);
+            if (tripDto == null) {
+                // Return 204 No Content if no active trip
+                return ResponseEntity.noContent().build();
+            }
+            return ResponseEntity.ok(tripDto);
+        } catch (Exception e) {
+            log.error("Error getting active trip for driver: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error fetching trip: " + e.getMessage());
+        }
+    }
+
+    /**
+     * POST /api/rides/{tripId}/accept
+     * Driver accepts an assigned trip.
+     */
+    @PostMapping("/{tripId}/accept")
+    public ResponseEntity<?> acceptTrip(@PathVariable Long tripId) {
+        try {
+            Trip trip = tripService.acceptTrip(tripId);
+            if (trip == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Trip not found");
+            }
+            if (trip.getStatus() != com.rideflow.entity.TripStatus.ACCEPTED) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("Cannot accept this trip");
+            }
+            TripDto tripDto = tripService.getTripDto(trip.getId());
+            return ResponseEntity.ok(tripDto);
+        } catch (Exception e) {
+            log.error("Error accepting trip: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error accepting trip: " + e.getMessage());
+        }
+    }
+
+    /**
+     * POST /api/rides/{tripId}/decline
+     * Driver declines an assigned trip.
+     */
+    @PostMapping("/{tripId}/decline")
+    public ResponseEntity<?> declineTrip(@PathVariable Long tripId) {
+        try {
+            Trip trip = tripService.declineTrip(tripId);
+            if (trip == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("Trip not found");
+            }
+            TripDto tripDto = tripService.getTripDto(trip.getId());
+            return ResponseEntity.ok(tripDto);
+        } catch (Exception e) {
+            log.error("Error declining trip: {}", e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error declining trip: " + e.getMessage());
         }
     }
 }

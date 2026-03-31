@@ -10,6 +10,7 @@ package com.rideflow.entity;
 public enum TripStatus {
     REQUESTED,      // Rider has requested a ride, waiting for driver match
     MATCHED,        // Driver has been matched and trip is confirmed
+    ACCEPTED,       // Driver has accepted the ride
     IN_PROGRESS,    // Driver is heading to pickup or riding with passenger
     COMPLETED,      // Trip completed successfully
     CANCELLED       // Trip was cancelled

@@ -62,8 +62,9 @@ public class GeohashUtil {
      * @return true if they're in the same geographic cell (or adjacent)
      */
     public static boolean isNearby(String driverGeohash, String pickupGeohash) {
-        // Compare first 6 characters - same cell means within ~1.2km
-        int prefixLength = 6;
+        // Compare first 4 characters - same cell means within ~20km (coarse filter)
+        // The Haversine distance check in MatchingService does the precise 5km filtering
+        int prefixLength = 4;
         if (driverGeohash.length() < prefixLength || pickupGeohash.length() < prefixLength) {
             return false;
         }

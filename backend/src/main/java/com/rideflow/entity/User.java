@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 /**
  * User entity representing a rider in the system.
- * Stores basic rider information.
+ * Stores basic rider information and authentication credentials.
  */
 @Entity
 @Table(name = "users")
@@ -26,10 +26,17 @@ public class User {
     private String email;
 
     @Column(nullable = false)
+    private String password;  // BCrypt hashed
+
+    @Column(nullable = false)
     private String name;
 
     @Column(nullable = false, unique = true)
     private String phone;
+
+    @Column(name = "role", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

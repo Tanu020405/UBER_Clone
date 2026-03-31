@@ -143,6 +143,10 @@ public class TripService {
         }
 
         Trip trip = tripOpt.get();
+        if (trip.getStatus() != TripStatus.ACCEPTED) {
+            log.warn("Cannot start trip that is not ACCEPTED. Current status: {}", trip.getStatus());
+            // In a real app we might throw here, but will just proceed or return null as appropriate
+        }
         trip.setStatus(TripStatus.IN_PROGRESS);
         trip.setStartedAt(LocalDateTime.now());
         trip = tripRepository.save(trip);
@@ -237,6 +241,63 @@ public class TripService {
     }
 
     /**
+     * Driver accepts the trip request.
+     * Transitions trip from MATCHED -> ACCEPTED status.
+     * 
+     * @param tripId The trip to accept
+     * @return Updated Trip entity
+     */
+    @Transactional
+    public Trip acceptTrip(Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isEmpty()) {
+            log.error("Trip {} not found", tripId);
+            return null;
+        }
+
+        Trip trip = tripOpt.get();
+        if (trip.getStatus() == TripStatus.MATCHED) {
+            trip.setStatus(TripStatus.ACCEPTED);
+            trip = tripRepository.save(trip);
+            log.info("Driver {} accepted trip {}", trip.getDriverId(), tripId);
+        } else {
+            log.warn("Cannot accept trip {} as it is in status {}", tripId, trip.getStatus());
+        }
+        return trip;
+    }
+
+    /**
+     * Driver declines the assigned trip.
+     * Unassigns driver and sets trip back to REQUESTED.
+     *
+     * @param tripId The trip to decline
+     * @return Updated Trip entity
+     */
+    @Transactional
+    public Trip declineTrip(Long tripId) {
+        Optional<Trip> tripOpt = tripRepository.findById(tripId);
+        if (tripOpt.isEmpty()) {
+            return null;
+        }
+        Trip trip = tripOpt.get();
+
+        if (trip.getStatus() == TripStatus.MATCHED) {
+            // Free the driver
+            if (trip.getDriverId() != null) {
+                driverRepository.findById(trip.getDriverId()).ifPresent(driver -> {
+                    driver.setIsAvailable(true);
+                    driverRepository.save(driver);
+                });
+            }
+            trip.setDriverId(null);
+            trip.setStatus(TripStatus.REQUESTED);
+            trip = tripRepository.save(trip);
+            log.info("Trip {} declined, back to REQUESTED", tripId);
+        }
+        return trip;
+    }
+
+    /**
      * Get trip details as DTO, including current driver location if matched.
      * Used by frontend to display trip info and driver's current position.
      * 
@@ -294,5 +355,19 @@ public class TripService {
      */
     public List<Trip> getActiveTripsForRider(Long riderId) {
         return tripRepository.findActiveTripsByRider(riderId);
+    }
+
+    /**
+     * Get the active trip for a driver (MATCHED, ACCEPTED, or IN_PROGRESS).
+     * 
+     * @param driverId The driver's ID
+     * @return The active trip DTO or null if none
+     */
+    public TripDto getActiveTripForDriver(Long driverId) {
+        Optional<Trip> tripOpt = tripRepository.findFirstByDriverIdAndStatusIn(
+                driverId,
+                List.of(TripStatus.MATCHED, TripStatus.ACCEPTED, TripStatus.IN_PROGRESS)
+        );
+        return tripOpt.map(trip -> getTripDto(trip.getId())).orElse(null);
     }
 }

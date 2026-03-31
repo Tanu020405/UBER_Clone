@@ -33,6 +33,11 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
     List<Trip> findActiveTripsByDriver(Long driverId);
 
     /**
+     * Find the first active trip for a driver by specific statuses.
+     */
+    Optional<Trip> findFirstByDriverIdAndStatusIn(Long driverId, List<TripStatus> statuses);
+
+    /**
      * Find all trips with a specific status.
      */
     List<Trip> findByStatus(TripStatus status);

@@ -5,6 +5,9 @@ import {
   setDriverAvailability,
   updateDriverLocation,
   getActiveTrips,
+  getActiveDriverTrip,
+  acceptTrip,
+  declineTrip,
   startTrip,
   completeTrip
 } from '../api';
@@ -18,80 +21,174 @@ export function DriverView() {
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState(null);
   const [currentLocation, setCurrentLocation] = useState({ lat: 40.7128, lon: -74.0060 });
-  const [locationInterval, setLocationInterval] = useState(null);
+  const [locationWatchId, setLocationWatchId] = useState(null);
+  const [locationUpdateInterval, setLocationUpdateInterval] = useState(null);
   const [currentTrip, setCurrentTrip] = useState(null);
   const [tripPollInterval, setTripPollInterval] = useState(null);
+  const [locationPermission, setLocationPermission] = useState(null);
 
+  // ============ Initialize Driver Profile ============
   useEffect(() => {
     const fetchDriver = async () => {
       try {
+        console.log(`Fetching driver profile for ID: ${DEMO_DRIVER_ID}`);
         const driverData = await getDriver(DEMO_DRIVER_ID);
+        console.log('Driver profile fetched:', driverData);
         setDriver(driverData);
         setIsOnline(driverData.isAvailable || false);
-      } catch {
-        setError('Failed to load driver profile');
+        setError(null);
+      } catch (err) {
+        console.error('Error fetching driver profile:', err);
+        let errorMsg = 'Failed to load driver profile';
+        if (err.response?.data) {
+          const data = err.response.data;
+          // If response.data is a string, use it; otherwise extract error field or use JSON
+          errorMsg = typeof data === 'string' ? data : (data.error || JSON.stringify(data));
+        } else if (err.message) {
+          errorMsg = err.message;
+        }
+        setError(errorMsg);
       }
     };
     fetchDriver();
   }, []);
 
+  // ============ Handle Availability Toggle ============
   const handleToggleAvailability = async () => {
     setLoading(true);
     try {
       const newAvailable = !isOnline;
-      await setDriverAvailability(DEMO_DRIVER_ID, newAvailable);
+      console.log(`Updating driver availability to: ${newAvailable}`);
+      const updatedDriver = await setDriverAvailability(DEMO_DRIVER_ID, newAvailable);
+      console.log('Driver availability updated:', updatedDriver);
+      setDriver(updatedDriver);
       setIsOnline(newAvailable);
+      setError(null);
 
       if (newAvailable) {
-        startLocationUpdates();
+        // Driver came online - start geolocation tracking
+        startGeolocationTracking();
         pollForTrips();
       } else {
-        if (locationInterval) clearInterval(locationInterval);
-        setLocationInterval(null);
+        // Driver went offline - stop all tracking
+        stopGeolocationTracking();
         if (tripPollInterval) clearInterval(tripPollInterval);
         setTripPollInterval(null);
       }
-    } catch {
-      setError('Error updating availability');
+    } catch (err) {
+      console.error('Error updating availability:', err);
+      let errorMsg = 'Error updating availability';
+      if (err.response?.data) {
+        const data = err.response.data;
+        errorMsg = typeof data === 'string' ? data : (data.error || JSON.stringify(data));
+      } else if (err.message) {
+        errorMsg = err.message;
+      }
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
   };
 
-  const updateLocationOnServer = async () => {
+  // ============ Geolocation Tracking ============
+  const startGeolocationTracking = () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation not supported by your browser');
+      setLocationPermission('denied');
+      return;
+    }
+
+    // Watch for position changes
+    const watchId = navigator.geolocation.watchPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setCurrentLocation({ lat: latitude, lon: longitude });
+        setLocationPermission('granted');
+        setError(null);
+        console.log(`Location updated: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
+      },
+      (err) => {
+        console.error('Geolocation error:', err);
+        setLocationPermission('denied');
+        setError(`Location error: ${err.message}`);
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,  // Always get fresh position
+        timeout: 10000
+      }
+    );
+
+    setLocationWatchId(watchId);
+
+    // Send location to server every 4 seconds
+    const interval = setInterval(() => {
+      sendLocationToServer();
+    }, 4000);
+
+    setLocationUpdateInterval(interval);
+  };
+
+  const stopGeolocationTracking = () => {
+    if (locationWatchId !== null) {
+      navigator.geolocation.clearWatch(locationWatchId);
+      setLocationWatchId(null);
+      console.log('Stopped geolocation tracking');
+    }
+
+    if (locationUpdateInterval) {
+      clearInterval(locationUpdateInterval);
+      setLocationUpdateInterval(null);
+    }
+  };
+
+  const sendLocationToServer = async () => {
     try {
       await updateDriverLocation(DEMO_DRIVER_ID, currentLocation.lat, currentLocation.lon);
+      console.log('Location sent to server');
     } catch (err) {
-      console.error('Error updating location:', err);
+      console.error('Error sending location to server:', err);
+      // Continue tracking even if send fails
     }
   };
 
-  const startLocationUpdates = () => {
-    updateLocationOnServer();
-    const interval = setInterval(updateLocationOnServer, 10000);
-    setLocationInterval(interval);
-  };
-
-  const handleUpdateLocation = async () => {
-    const newLat = currentLocation.lat + (Math.random() - 0.5) * 0.01;
-    const newLon = currentLocation.lon + (Math.random() - 0.5) * 0.01;
-    setCurrentLocation({ lat: newLat, lon: newLon });
-    try {
-      await updateDriverLocation(DEMO_DRIVER_ID, newLat, newLon);
-    } catch (err) {
-      console.error('Error updating location:', err);
-    }
-  };
-
+  // ============ Trip Polling ============
   const pollForTrips = () => {
-    const interval = setInterval(async () => {
-      try {
-        // Placeholder — real app would call a driver-trip endpoint
-      } catch (err) {
-        console.error('Error polling trips:', err);
-      }
-    }, 5000);
+    // Initial fetch
+    fetchActiveTrip();
+    const interval = setInterval(fetchActiveTrip, 5000);
     setTripPollInterval(interval);
+  };
+
+  const fetchActiveTrip = async () => {
+    try {
+      const trip = await getActiveDriverTrip(DEMO_DRIVER_ID);
+      setCurrentTrip(trip || null);
+    } catch (err) {
+      console.error('Error polling trips:', err);
+      // Don't show error for polling failures
+    }
+  };
+
+  // ============ Trip Actions ============
+  const handleAcceptTrip = async () => {
+    if (!currentTrip) return;
+    try {
+      const updatedTrip = await acceptTrip(currentTrip.id);
+      setCurrentTrip(updatedTrip);
+    } catch {
+      setError('Error accepting trip');
+    }
+  };
+
+  const handleDeclineTrip = async () => {
+    if (!currentTrip) return;
+    try {
+      await declineTrip(currentTrip.id);
+      setCurrentTrip(null);
+    } catch {
+      setError('Error declining trip');
+    }
   };
 
   const handleStartTrip = async () => {
@@ -115,12 +212,13 @@ export function DriverView() {
     }
   };
 
+  // ============ Cleanup ============
   useEffect(() => {
     return () => {
-      if (locationInterval) clearInterval(locationInterval);
+      stopGeolocationTracking();
       if (tripPollInterval) clearInterval(tripPollInterval);
     };
-  }, [locationInterval, tripPollInterval]);
+  }, [locationWatchId, locationUpdateInterval, tripPollInterval]);
 
   return (
     <div className="driver-view">
@@ -171,7 +269,7 @@ export function DriverView() {
             </button>
           </div>
 
-          {/* Location (when online) */}
+          {/* Location Status (when online) */}
           {isOnline && (
             <div className="location-section">
               <h4>Current Location</h4>
@@ -185,10 +283,17 @@ export function DriverView() {
                   <span>{currentLocation.lon.toFixed(6)}</span>
                 </div>
               </div>
-              <button className="btn btn-secondary" onClick={handleUpdateLocation}>
-                Simulate Movement
-              </button>
-              <p className="hint">Auto-updates every 10 seconds</p>
+              <div className="location-status">
+                {locationPermission === 'granted' && (
+                  <p className="status-ok">✓ GPS tracking active (updates every 4s)</p>
+                )}
+                {locationPermission === 'denied' && (
+                  <p className="status-warning">⚠ GPS access denied. Please enable location in browser settings.</p>
+                )}
+                {locationPermission === null && (
+                  <p className="status-info">Requesting GPS permission...</p>
+                )}
+              </div>
             </div>
           )}
 
@@ -211,12 +316,22 @@ export function DriverView() {
                 </div>
                 <div className="info-row">
                   <span className="label">Fare</span>
-                  <span className="value">${currentTrip.estimatedFare}</span>
+                  <span className="value">₹{currentTrip.estimatedFare}</span>
                 </div>
               </div>
 
               <div className="trip-actions">
                 {currentTrip.status === 'MATCHED' && (
+                  <div style={{ display: 'flex', gap: '10px' }}>
+                    <button className="btn btn-primary" onClick={handleAcceptTrip}>
+                      Accept Ride
+                    </button>
+                    <button className="btn btn-danger" onClick={handleDeclineTrip}>
+                      Decline
+                    </button>
+                  </div>
+                )}
+                {currentTrip.status === 'ACCEPTED' && (
                   <button className="btn btn-success" onClick={handleStartTrip}>
                     Start Trip
                   </button>

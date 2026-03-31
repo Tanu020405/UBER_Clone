@@ -6,6 +6,7 @@ export function RideStatus({ trip, onCancel, onComplete }) {
   const statusLabel = {
     REQUESTED:   '⏳ Requested',
     MATCHED:     '🔗 Driver Matched',
+    ACCEPTED:    '👋 Driver Accepted',
     IN_PROGRESS: '🚗 In Progress',
     COMPLETED:   '✓  Completed',
     CANCELLED:   '✕  Cancelled',
@@ -30,12 +31,12 @@ export function RideStatus({ trip, onCancel, onComplete }) {
         </div>
         <div className="detail-row">
           <span className="label">Est. Fare</span>
-          <span className="value">${trip.estimatedFare}</span>
+          <span className="value">₹{trip.estimatedFare}</span>
         </div>
         {trip.finalFare && (
           <div className="detail-row">
             <span className="label">Final Fare</span>
-            <span className="value final-fare">${trip.finalFare}</span>
+            <span className="value final-fare">₹{trip.finalFare}</span>
           </div>
         )}
       </div>
@@ -61,9 +62,8 @@ export function RideStatus({ trip, onCancel, onComplete }) {
         </div>
       )}
 
-      {/* Actions */}
       <div className="action-buttons">
-        {(trip.status === 'REQUESTED' || trip.status === 'MATCHED') && (
+        {['REQUESTED', 'MATCHED', 'ACCEPTED'].includes(trip.status) && (
           <button className="btn btn-danger" onClick={onCancel}>
             Cancel Ride
           </button>

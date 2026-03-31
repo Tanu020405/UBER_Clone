@@ -27,6 +27,9 @@ public class Driver {
     private String email;
 
     @Column(nullable = false)
+    private String password;  // BCrypt hashed
+
+    @Column(nullable = false)
     private String name;
 
     @Column(nullable = false, unique = true)
@@ -34,6 +37,10 @@ public class Driver {
 
     @Column(nullable = false)
     private String licenseNumber;
+
+    @Column(name = "role", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
 
     @Column(name = "is_available", nullable = false)
     private Boolean isAvailable;
@@ -49,6 +56,9 @@ public class Driver {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Column(name = "current_geohash")
+    private String currentGeohash;
 
     /**
      * JPA lifecycle callback - set defaults and createdAt before persist

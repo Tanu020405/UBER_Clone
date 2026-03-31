@@ -2,12 +2,15 @@ package com.rideflow.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rideflow.dto.DriverLocationDto;
+import com.rideflow.entity.Driver;
+import com.rideflow.repository.DriverRepository;
 import com.rideflow.util.GeohashUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import java.util.concurrent.TimeUnit;
+import java.util.Optional;
 
 /**
  * Service for managing driver locations in Redis.
@@ -30,13 +33,15 @@ public class LocationService {
 
     private final RedisTemplate<String, String> redisTemplate;
     private final ObjectMapper objectMapper;
+    private final DriverRepository driverRepository;
 
     private static final String LOCATION_KEY_PREFIX = "driver:location:";
     private static final long LOCATION_TTL_MINUTES = 5;  // Stale location cleanup
 
     /**
      * Update a driver's location in Redis.
-     * This is called frequently (every ~10 seconds from driver frontend).
+     * This is called frequently (every ~4 seconds from driver frontend).
+     * Also updates currentGeohash in PostgreSQL for reference.
      * 
      * @param driverId The driver's ID
      * @param latitude Current latitude
@@ -66,6 +71,14 @@ public class LocationService {
                     LOCATION_TTL_MINUTES,
                     TimeUnit.MINUTES
             );
+
+            // Also update currentGeohash in PostgreSQL for reference
+            Optional<Driver> driverOpt = driverRepository.findById(driverId);
+            if (driverOpt.isPresent()) {
+                Driver driver = driverOpt.get();
+                driver.setCurrentGeohash(geohash);
+                driverRepository.save(driver);
+            }
 
             log.debug("Updated driver {} location: {}, {} (geohash: {})", 
                     driverId, latitude, longitude, geohash);
